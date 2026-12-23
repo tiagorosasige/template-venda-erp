@@ -1,5 +1,6 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+<!DOCTYPE html>
+<html lang="pt-BR">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,7 +9,6 @@
 
 
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 
 	<!-- CSS -->
@@ -35,31 +35,8 @@
        
         <h3><a asp-controller="Dashboard" asp-action="Index">Logo</a></h3>
 
-        @*MENU USUARIO*@
-        <div class="dropdown">
-            <a class="btn btn-secondary dropdown-toggle" href="#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-person-circle" viewBox="0 0 16 16">
-                    <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />
-                    <path fill-rule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8zm8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1z" />
-                </svg>
-            </a>
-
-            <div class="dropdown-menu dropdown-menu-right menu-usuario" aria-labelledby="dropdownMenuLink">
-                <h5 class="texto-comum-menu-usuario">Olá</h5>
-                <h4 class="nome-usuario">Administrador</h4>
-                
-
-                @*Linha divisorio no menu do usuário*@
-                <div class="dropdown-divider"></div>
-
-                @*Links do menu do usuário*@
-                <a class="dropdown-item texto-comum-menu-usuario" href="#">Trocar Administrador</a>
-                <a class="dropdown-item texto-comum-menu-usuario" href="#">Alterar meu Dados</a>
-                <a class="dropdown-item texto-comum-menu-usuario" href="#">Gerar link de acesso temporário</a>
-                <a class="dropdown-item texto-comum-menu-usuario" href="#">Sair do ERP</a>
-            </div>
-        </div>
-
+        @*Espaço para o menu do seu app, se ele tiver um*@
+        <div></div>
 
     </header>
     @*--------END-HEADER--------*@
@@ -113,8 +90,11 @@
     
 
     @*JAVASCRIPT*@
-    <script src="https://code.jquery.com/jquery-3.6.2.js"></script>
-    <script src="~/js/jquery-3.3.1.min.js"></script>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script>
+        // As chamadas $.post / $.ajax do app levam o código antifalsificação.
+        $.ajaxSetup({ headers: { RequestVerificationToken: '@Antiforgery.GetAndStoreTokens(Context).RequestToken' } });
+    </script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
     <script src="~/js/jquery.mCustomScrollbar.concat.min.js"></script>

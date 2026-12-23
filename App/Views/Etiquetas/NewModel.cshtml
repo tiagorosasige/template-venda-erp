@@ -9,7 +9,7 @@
 
 <div class="card">
     <div class="card-body">
-        <form method="post" action="/Etiquetas/SaveNewModel">
+        <form method="post" action="/Etiquetas/SaveNewModel" asp-antiforgery="true">
             <div class="form-group">
                 <label for="nome">Nome</label>
                 <input type="text" class="form-control" id="nome" placeholder="Nome" name="nome" required>

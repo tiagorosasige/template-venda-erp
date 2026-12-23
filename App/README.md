@@ -4,7 +4,9 @@ O ERP abre o app com ?token=... no endereço. O LicencaMiddleware guarda esse to
 sessão, tira o token do endereço e entrega ao DBAccess o banco daquela licença. Os links internos
 do app funcionam sem token. Quem chega sem sessão não entra.
 
-No seu computador não há token: o app usa a conexão do appsettings.json.
+No seu computador não há token: o app usa a conexão do appsettings.Local.json.
+Copie o appsettings.Local.exemplo.json para appsettings.Local.json e preencha com o usuário de banco
+da sua conta de teste. Esse arquivo o Git ignora e ele não entra na publicação. Não o inclua no .zip.
 
 Licença sem usuário de banco de dados contratado não abre o app: vê a tela de pedido de contratação
 (Views/Licenca/Aviso.cshtml), dá ciência e o pedido segue para o parceiro no Painel.

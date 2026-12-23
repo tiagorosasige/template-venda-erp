@@ -1,10 +1,15 @@
+using Microsoft.AspNetCore.Mvc;
 using VendaERP.Core;
 using VendaERP.Core.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 
 
-// Conexão usada só no seu computador (appsettings.json). No servidor ela vem da licença de quem abriu o app.
+// Conexão usada só no seu computador. Ela fica no appsettings.Local.json, que o Git ignora e que não vai
+// para o servidor. No servidor a conexão vem da licença de quem abriu o app.
+if (builder.Environment.IsDevelopment())
+    builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
+
 builder.Services.Configure<DBSettings>(builder.Configuration.GetSection("MongoConnection"));
 
 // Uma conexão por licença. O DBAccess de cada requisição recebe o banco da licença que está na sessão.
@@ -14,7 +19,8 @@ builder.Services.AddSingleton<ConexoesPorLicenca>();
 builder.Services.AddScoped(servicos => new DBAccess(LicencaMiddleware.BancoAtual(servicos.GetRequiredService<IHttpContextAccessor>().HttpContext)));
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+// Todo envio que não seja GET precisa do código antifalsificação que os formulários do app carregam.
+builder.Services.AddControllersWithViews(opcoes => opcoes.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 
 var app = builder.Build();
 
@@ -25,6 +31,8 @@ if (!app.Environment.IsDevelopment())
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
+
+app.UseMiddleware<CabecalhosDeSeguranca>();
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();

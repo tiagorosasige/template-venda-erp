@@ -361,3 +361,5 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# Conexao do banco de teste do parceiro: nunca vai para o Git
+appsettings.Local.json

@@ -1,7 +1,7 @@
 // NÃO ALTERE ESTE ARQUIVO.
 // No upload, o Painel do Parceiro troca este arquivo inteiro pelo de produção, que busca no Painel
 // a conexão da licença que abriu o app. Esta versão só existe para o projeto compilar e rodar no
-// seu computador: ela devolve a conexão que você preencheu no appsettings.json.
+// seu computador: ela devolve a conexão que você preencheu no appsettings.Local.json.
 //
 // Para ver no seu computador a tela de quem ainda não contratou o usuário de banco de dados,
 // abra o app com ?token=sem-usuario
@@ -22,6 +22,7 @@ namespace Template.Pages
                 .SetBasePath(Directory.GetCurrentDirectory())
                 .AddJsonFile("appsettings.json", optional: true)
                 .AddJsonFile("appsettings.Development.json", optional: true)
+                .AddJsonFile("appsettings.Local.json", optional: true)
                 .Build()
                 .GetSection("MongoConnection");
 

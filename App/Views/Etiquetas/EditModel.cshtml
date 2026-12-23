@@ -16,7 +16,7 @@
 {
     <div class="card">
         <div class="card-body">
-            <form method="post" action="/Etiquetas/UpdateModel">
+            <form method="post" action="/Etiquetas/UpdateModel" asp-antiforgery="true">
                 <input value="@modelo.Id" name="id" hidden>
                 <div class="form-group">
                     <label for="nome">Nome</label>

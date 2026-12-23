@@ -127,7 +127,8 @@ namespace App.Controllers
         public IActionResult NovoLancamento(string? empresa, string? cliente, string? planoDeConta, double? valor,string? formaPagamento, string? contaBancaria, DateTime? dataCompetencia, DateTime? dataVencimento, bool? foiQuitado, string? centroDeCusto, double? desconto, double? descontoDinheiro, double? descontoAteVencimento, double? entrada, string? numeroOuNomeDocumento, string? grupo, double? jurosAntecipacao, double? jurosDinheiroAntecipacao, bool? foiConciliado, string? email, string? descricao, string? observacao)
         {
             Autocompletar();
-            if (empresa != null && cliente != null && planoDeConta != null && valor != null && email != null)
+            // Só grava quando o formulário foi enviado (POST). Um link com os mesmos dados não cria lançamento.
+            if (HttpMethods.IsPost(Request.Method) && empresa != null && cliente != null && planoDeConta != null && valor != null && email != null)
             {
                 var codigoSequencial = _db._repositoryLancamento.Collection.Find<DtoLancamento>(x => true).ToList().OrderByDescending(x => x.CodigoSequencial).FirstOrDefault().CodigoSequencial;
                 var plano = _db._repositoryPlanoDeConta.Collection.Find<DtoPlanoDeConta>(x => x.Nome == planoDeConta).FirstOrDefault();

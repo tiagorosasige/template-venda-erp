@@ -14,7 +14,7 @@ namespace VendaERP.Core.Security
         SemSessao,
         /// <summary>O Painel não respondeu. Nada foi decidido sobre a licença.</summary>
         PainelIndisponivel,
-        /// <summary>Só no seu computador: o appsettings.json ainda está sem a conexão.</summary>
+        /// <summary>Só no seu computador: o appsettings.Local.json ainda está sem a conexão.</summary>
         ConexaoLocalVazia
     }
 

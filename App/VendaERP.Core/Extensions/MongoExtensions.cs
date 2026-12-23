@@ -8,6 +8,6 @@ public static class MongoExtensions
     {
         var serializerRegistry = BsonSerializer.SerializerRegistry;
         var documentSerializer = serializerRegistry.GetSerializer<T>();
-        return filter.Render(documentSerializer, serializerRegistry);
+        return filter.Render(new RenderArgs<T>(documentSerializer, serializerRegistry));
     }
 }

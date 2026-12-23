@@ -1,4 +1,23 @@
-﻿# Declaração de variaveis padrão
+﻿# Como o app sabe de quem é o acesso
+```
+O ERP abre o app com ?token=... no endereço. O LicencaMiddleware guarda esse token em um cookie de
+sessão, tira o token do endereço e entrega ao DBAccess o banco daquela licença. Os links internos
+do app funcionam sem token. Quem chega sem sessão não entra.
+
+No seu computador não há token: o app usa a conexão do appsettings.json.
+
+Licença sem usuário de banco de dados contratado não abre o app: vê a tela de pedido de contratação
+(Views/Licenca/Aviso.cshtml), dá ciência e o pedido segue para o parceiro no Painel.
+Para ver essa tela no seu computador, abra o app com ?token=sem-usuario
+```
+# Arquivos que você não deve alterar
+```
+GlobalData.cs                               (o Painel troca este arquivo no upload)
+Program.cs                                  (pode acrescentar serviços; não remova o LicencaMiddleware)
+VendaERP.Core/Security/                     (sessão, conexão por licença e tela de pedido)
+VendaERP.Core/_Helpers/NAO_ALTERAR_DBSettings.cs
+```
+# Declaração de variaveis padrão
 ```
 Acesso ao banco de dados: private readonly DBAccess _db;
 ```

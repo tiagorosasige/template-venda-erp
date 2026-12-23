@@ -1,7 +1,6 @@
 using MongoDB.Driver;
 using VendaERP.Core.Models;
 using System.Collections;
-using Microsoft.Extensions.Options;
 using MongoDB.Bson.Serialization.Conventions;
 using App.VendaERP.Core.Models;
 
@@ -66,25 +65,18 @@ namespace VendaERP.Core
 
 
 
-        public DBAccess(IOptions<DBSettings> dbSettings)
+        static DBAccess()
         {
-
             ConventionPack conventionPack = new ConventionPack();
             conventionPack.Add(new IgnoreExtraElementsConvention(ignoreExtraElements: true));
             ConventionRegistry.Register("SIGE Conventions", conventionPack, (Type t) => true);
+        }
 
-
-            var stringConnection = string.Format("mongodb+srv://{0}:{1}@{2}/{3}?readPreference=primaryPreferred&ssl=false&connectTimeoutMS=350000",
-                dbSettings.Value.DBUser,
-                dbSettings.Value.DBPassword,
-                dbSettings.Value.DbHost,
-                dbSettings.Value.DBName);
-
-
-            var dbClient = new MongoClient(stringConnection);
-
-            var dataBase = dbClient.GetDatabase(dbSettings.Value.DBName);
-
+        /// <summary>
+        /// Recebe o banco da licença desta requisição. Quem monta a conexão é o ConexoesPorLicenca.
+        /// </summary>
+        public DBAccess(IMongoDatabase dataBase)
+        {
             MongoDatabase = dataBase;
 
             CreateHash();

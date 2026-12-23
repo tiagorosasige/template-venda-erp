@@ -1,0 +1,90 @@
+@using VendaERP.Core.Security
+@model AvisoDaLicenca
+@{
+    Layout = null;
+    var parceiro = string.IsNullOrWhiteSpace(Model.Parceiro) ? "O seu parceiro" : Model.Parceiro;
+}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Recurso não liberado</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #f4f6fa; color: #1f2733; font: 16px/1.55 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
+        main { max-width: 560px; margin: 0 auto; padding: 56px 20px; }
+        .cartao { background: #fff; border: 1px solid #dfe4ec; border-top: 4px solid #4D84F7; border-radius: 6px; padding: 28px 28px 24px; }
+        h1 { font-size: 22px; line-height: 1.3; margin: 0 0 12px; }
+        p { margin: 0 0 14px; }
+        .passos { margin: 0 0 18px; padding-left: 20px; }
+        .passos li { margin-bottom: 6px; }
+        .ciencia { display: flex; gap: 10px; align-items: flex-start; background: #f4f6fa; border: 1px solid #dfe4ec; border-radius: 6px; padding: 12px 14px; margin: 0 0 18px; cursor: pointer; }
+        .ciencia input { width: 18px; height: 18px; margin-top: 3px; flex: none; }
+        button { background: #4D84F7; color: #fff; border: 0; border-radius: 6px; padding: 12px 20px; font: inherit; font-weight: 600; cursor: pointer; }
+        button:hover { background: #3a6fe0; }
+        .erro { background: #fdecec; border: 1px solid #f3bcbc; color: #8a1f1f; border-radius: 6px; padding: 10px 14px; margin: 0 0 16px; }
+        .enviado { background: #eaf6ee; border: 1px solid #b9dfc5; color: #1d5b33; border-radius: 6px; padding: 12px 14px; margin: 0 0 16px; }
+        .nota { color: #5a6577; font-size: 14px; margin: 16px 0 0; }
+        code { background: #f4f6fa; border: 1px solid #dfe4ec; border-radius: 4px; padding: 1px 5px; font-size: 14px; }
+        @@media (max-width: 480px) { main { padding: 24px 12px; } .cartao { padding: 22px 18px; } button { width: 100%; } }
+    </style>
+</head>
+<body>
+    <main>
+        <div class="cartao">
+            @if (Model.Situacao == SituacaoLicenca.SemUsuarioDeBanco && Model.PedidoEnviadoEm != null)
+            {
+                <h1>Pedido enviado</h1>
+                <div class="enviado">
+                    @parceiro recebeu o seu pedido em @Model.PedidoEnviadoEm.Value.ToString("dd/MM/yyyy 'às' HH:mm").
+                </div>
+                <p>Agora é com o parceiro: ele vai entrar em contato para informar o valor e concluir a contratação do usuário de banco de dados.</p>
+                <p>Quando a contratação for concluída, abra este recurso de novo pelo menu do sistema.</p>
+            }
+            else if (Model.Situacao == SituacaoLicenca.SemUsuarioDeBanco)
+            {
+                <h1>Solicite a liberação deste recurso</h1>
+                <p>Este recurso funciona com um <strong>usuário de banco de dados</strong>, que é contratado à parte com o seu parceiro Venda ERP. A sua empresa ainda não tem um.</p>
+                <ol class="passos">
+                    <li>Você envia o pedido por aqui.</li>
+                    <li>O seu parceiro recebe o pedido e entra em contato com o valor.</li>
+                    <li>Com a contratação concluída, o recurso abre normalmente pelo menu.</li>
+                </ol>
+
+                @if (!string.IsNullOrEmpty(Model.Erro))
+                {
+                    <div class="erro">@Model.Erro</div>
+                }
+
+                <form asp-controller="Licenca" asp-action="Solicitar" method="post">
+                    <label class="ciencia">
+                        <input type="checkbox" name="ciente" value="true" required />
+                        <span>Estou ciente de que o usuário de banco de dados é contratado à parte, pode ter custo adicional e que o meu parceiro vai entrar em contato para concluir a contratação.</span>
+                    </label>
+                    <button type="submit">Solicitar contratação ao parceiro</button>
+                </form>
+                <p class="nota">Nada é cobrado ao enviar o pedido.</p>
+            }
+            else if (Model.Situacao == SituacaoLicenca.PainelIndisponivel)
+            {
+                <h1>Não foi possível conferir o seu acesso</h1>
+                <p>O serviço que libera este recurso não respondeu agora. Aguarde um instante e atualize a página.</p>
+                <p class="nota">Se continuar assim, fale com o suporte do seu parceiro.</p>
+            }
+            else if (Model.Situacao == SituacaoLicenca.ConexaoLocalVazia)
+            {
+                <h1>Falta a conexão do seu banco de teste</h1>
+                <p>Você está rodando o projeto no seu computador. Preencha a seção <code>MongoConnection</code> do arquivo <code>appsettings.json</code> com o usuário de banco de dados da sua conta de teste e rode de novo.</p>
+                <p class="nota">Esta tela só aparece no seu computador. No servidor, a conexão vem da licença de quem abriu o app.</p>
+            }
+            else
+            {
+                <h1>Abra este recurso pelo menu do sistema</h1>
+                <p>Por segurança, esta página só abre a partir do menu do seu ERP. Volte ao sistema e clique no recurso de novo.</p>
+            }
+        </div>
+    </main>
+</body>
+</html>

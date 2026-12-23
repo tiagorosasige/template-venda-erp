@@ -5,14 +5,14 @@ namespace VendaERP.Core.Security
 {
     /// <summary>
     /// Decide, a cada requisição, de qual licença é o acesso.
-    /// O ERP abre o app com ?token=...; o token vai para um cookie de sessão e sai do endereço.
+    /// O ERP abre o app com ?token=...; o token é conferido no Painel, vira um cookie de sessão e sai do endereço.
     /// Dali em diante os links internos funcionam sem token, e quem chega sem sessão não entra.
     /// </summary>
     public class LicencaMiddleware
     {
         public const string NomeDoCookie = "vendaerp_licenca";
         private const string ChaveDoAcesso = "VendaERP.AcessoDaLicenca";
-        private const int TamanhoMaximoDoToken = 512;
+        private const int TamanhoMaximoDoToken = 1024;
 
         private readonly RequestDelegate _proximo;
 
@@ -26,6 +26,14 @@ namespace VendaERP.Core.Security
             return contexto?.Items[ChaveDoAcesso] as AcessoDaLicenca;
         }
 
+        /// <summary>
+        /// Quem está usando o app, ou nulo quando o app foi aberto com o token antigo, que não diz quem é o usuário.
+        /// </summary>
+        public static UsuarioDoErp? UsuarioAtual(HttpContext? contexto)
+        {
+            return AcessoAtual(contexto)?.Usuario;
+        }
+
         public static IMongoDatabase BancoAtual(HttpContext? contexto)
         {
             return AcessoAtual(contexto)?.Banco
@@ -35,37 +43,21 @@ namespace VendaERP.Core.Security
         public async Task InvokeAsync(HttpContext contexto, ConexoesPorLicenca conexoes, IOptions<DBSettings> conexaoLocal, IWebHostEnvironment ambiente)
         {
             var requisicao = contexto.Request;
-            string? tokenRecebido = null;
+
+            string? token = null;
+            var veioPeloEndereco = false;
 
             if (requisicao.Query.TryGetValue("token", out var tokenDaUrl) && !string.IsNullOrWhiteSpace(tokenDaUrl))
             {
-                // O token vem em base64 sem codificar: o "+" chega como espaço.
+                // O token antigo vem em base64 sem codificar: o "+" chega como espaço.
                 var recebido = tokenDaUrl.ToString().Replace(' ', '+');
-
                 if (recebido.Length <= TamanhoMaximoDoToken)
                 {
-                    contexto.Response.Cookies.Append(NomeDoCookie, recebido, new CookieOptions
-                    {
-                        HttpOnly = true,
-                        Secure = !ambiente.IsDevelopment(),
-                        SameSite = SameSiteMode.Lax,
-                        IsEssential = true
-                    });
-
-                    if (HttpMethods.IsGet(requisicao.Method) || HttpMethods.IsHead(requisicao.Method))
-                    {
-                        // Tira o token do endereço para ele não ficar no histórico nem ser copiado junto com o link.
-                        var semToken = requisicao.Query.Where(q => !string.Equals(q.Key, "token", StringComparison.OrdinalIgnoreCase))
-                            .SelectMany(q => q.Value, (q, valor) => new KeyValuePair<string, string?>(q.Key, valor));
-                        contexto.Response.Redirect(requisicao.PathBase + requisicao.Path + QueryString.Create(semToken));
-                        return;
-                    }
-
-                    tokenRecebido = recebido;
+                    token = recebido;
+                    veioPeloEndereco = true;
                 }
             }
 
-            var token = tokenRecebido;
             if (token == null)
                 requisicao.Cookies.TryGetValue(NomeDoCookie, out token);
 
@@ -76,6 +68,30 @@ namespace VendaERP.Core.Security
                 acesso = conexoes.Local(conexaoLocal.Value);
             else
                 acesso = new AcessoDaLicenca { Situacao = SituacaoLicenca.SemSessao };
+
+            // O cookie guarda o token de sessão. O link que o ERP gera vale poucos minutos: o Painel o troca por um
+            // token de sessão e renova esse token enquanto o app estiver em uso.
+            var tokenDaSessao = acesso.Token ?? token;
+            if (!string.IsNullOrEmpty(tokenDaSessao) && (veioPeloEndereco || tokenDaSessao != token))
+            {
+                contexto.Response.Cookies.Append(NomeDoCookie, tokenDaSessao, new CookieOptions
+                {
+                    HttpOnly = true,
+                    Secure = !ambiente.IsDevelopment(),
+                    SameSite = SameSiteMode.Lax,
+                    IsEssential = true
+                });
+            }
+
+            if (veioPeloEndereco && (HttpMethods.IsGet(requisicao.Method) || HttpMethods.IsHead(requisicao.Method)))
+            {
+                // Tira o token do endereço para ele não ficar no histórico nem ser copiado junto com o link.
+                var semToken = requisicao.Query.Where(q => !string.Equals(q.Key, "token", StringComparison.OrdinalIgnoreCase))
+                    .SelectMany(q => q.Value, (q, valor) => new KeyValuePair<string, string?>(q.Key, valor));
+
+                contexto.Response.Redirect(requisicao.PathBase + requisicao.Path + QueryString.Create(semToken));
+                return;
+            }
 
             contexto.Items[ChaveDoAcesso] = acesso;
 

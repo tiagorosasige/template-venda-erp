@@ -18,11 +18,28 @@ namespace VendaERP.Core.Security
         ConexaoLocalVazia
     }
 
+    /// <summary>
+    /// Quem está usando o app. O ERP informa o usuário no token que abre o app.
+    /// Use LicencaMiddleware.UsuarioAtual(HttpContext) para ler, e [SomenteAdministrador] para restringir telas.
+    /// </summary>
+    public class UsuarioDoErp
+    {
+        /// <summary>Id do usuário no ERP. Serve de chave se o seu app guardar permissões ou preferências por usuário.</summary>
+        public string Id { get; init; } = string.Empty;
+        public string Nome { get; init; } = string.Empty;
+        public string Email { get; init; } = string.Empty;
+        /// <summary>Verdadeiro para o usuário gerenciador da conta (o administrador da licença).</summary>
+        public bool Administrador { get; init; }
+    }
+
     public class AcessoDaLicenca
     {
         public SituacaoLicenca Situacao { get; init; }
         public IMongoDatabase? Banco { get; init; }
+        /// <summary>Token de sessão: é o que fica no cookie e identifica esta licença e este usuário no Painel.</summary>
         public string? Token { get; init; }
+        /// <summary>Nulo quando o app foi aberto com o token antigo, que não diz quem é o usuário.</summary>
+        public UsuarioDoErp? Usuario { get; init; }
         internal string? Conexao { get; init; }
         internal DateTime ValidoAte { get; init; }
 
@@ -88,7 +105,13 @@ namespace VendaERP.Core.Security
                 if (_porToken.Count >= LimiteDeLicencasEmMemoria)
                     RemoverVencidos();
 
-                _porToken[token] = novo;
+                // Com o token assinado, o Painel devolve o token de sessão: é ele que vai para o cookie e que
+                // identifica o acesso daqui em diante. O link do ERP vale uma vez só e não fica guardado.
+                // Na renovação da sessão, o token anterior continua valendo até vencer.
+                var chave = novo.Token ?? token;
+                _porToken[chave] = novo;
+                if (chave != token && atual != null)
+                    _porToken[token] = novo;
                 return novo;
             }
             finally
@@ -110,7 +133,9 @@ namespace VendaERP.Core.Security
                     Situacao = SituacaoLicenca.Liberada,
                     Banco = new MongoClient(conexao).GetDatabase(configuracao.DBName),
                     Conexao = conexao,
-                    ValidoAte = DateTime.MaxValue
+                    ValidoAte = DateTime.MaxValue,
+                    // No seu computador não há ERP: o usuário é simulado, como administrador.
+                    Usuario = new UsuarioDoErp { Id = "local", Nome = "Usuário local", Administrador = true }
                 };
             });
         }
@@ -130,6 +155,11 @@ namespace VendaERP.Core.Security
             GlobalData.DBUser = null;
             GlobalData.DBPassword = null;
             GlobalData.DBName = null;
+            GlobalData.TokenDeSessao = null;
+            GlobalData.UsuarioId = null;
+            GlobalData.UsuarioNome = null;
+            GlobalData.UsuarioEmail = null;
+            GlobalData.UsuarioAdministrador = false;
 
             try
             {
@@ -145,6 +175,16 @@ namespace VendaERP.Core.Security
             var senha = GlobalData.DBPassword;
             var banco = GlobalData.DBName;
 
+            // Com o token assinado, o Painel devolve o token de sessão e diz quem é o usuário.
+            var tokenDeSessao = string.IsNullOrEmpty(GlobalData.TokenDeSessao) ? token : GlobalData.TokenDeSessao;
+            var usuarioDoErp = string.IsNullOrEmpty(GlobalData.UsuarioId) ? null : new UsuarioDoErp
+            {
+                Id = GlobalData.UsuarioId,
+                Nome = GlobalData.UsuarioNome ?? string.Empty,
+                Email = GlobalData.UsuarioEmail ?? string.Empty,
+                Administrador = GlobalData.UsuarioAdministrador
+            };
+
             // O GlobalData de produção engole o erro de comunicação e deixa tudo como estava: nulo.
             if (host == null && usuario == null && banco == null)
                 return new AcessoDaLicenca { Situacao = SituacaoLicenca.PainelIndisponivel, Token = token };
@@ -153,7 +193,7 @@ namespace VendaERP.Core.Security
                 return new AcessoDaLicenca { Situacao = SituacaoLicenca.SemSessao, Token = token, ValidoAte = DateTime.UtcNow.Add(ValidadeSemSessao) };
 
             if (string.IsNullOrEmpty(usuario) || string.IsNullOrEmpty(host))
-                return new AcessoDaLicenca { Situacao = SituacaoLicenca.AppNaoLiberado, Token = token, ValidoAte = DateTime.UtcNow.Add(ValidadeSemUsuario) };
+                return new AcessoDaLicenca { Situacao = SituacaoLicenca.AppNaoLiberado, Token = tokenDeSessao, Usuario = usuarioDoErp, ValidoAte = DateTime.UtcNow.Add(ValidadeSemUsuario) };
 
             var conexao = MontarConexao(usuario, senha ?? string.Empty, host, banco);
 
@@ -165,7 +205,8 @@ namespace VendaERP.Core.Security
                 Situacao = SituacaoLicenca.Liberada,
                 Banco = cliente.GetDatabase(banco),
                 Conexao = conexao,
-                Token = token,
+                Token = tokenDeSessao,
+                Usuario = usuarioDoErp,
                 ValidoAte = DateTime.UtcNow.Add(ValidadeLiberada)
             };
         }

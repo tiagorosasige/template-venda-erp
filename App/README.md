@@ -1,8 +1,10 @@
 ﻿# Como o app sabe de quem é o acesso
 ```
-O ERP abre o app com ?token=... no endereço. O LicencaMiddleware guarda esse token em um cookie de
-sessão, tira o token do endereço e entrega ao DBAccess o banco daquela licença. Os links internos
-do app funcionam sem token. Quem chega sem sessão não entra.
+O ERP abre o app com ?token=... no endereço. O token é assinado, vale poucos minutos e diz a licença,
+o usuário e o app. O LicencaMiddleware confere o token no Painel, guarda o token de sessão em um
+cookie, tira o token do endereço e entrega ao DBAccess o banco daquela licença. Os links internos
+do app funcionam sem token. Quem chega sem sessão não entra. A sessão dura 12 horas e é renovada
+enquanto o app estiver em uso.
 
 No seu computador não há token: o app usa a conexão do appsettings.Local.json.
 Copie o appsettings.Local.exemplo.json para appsettings.Local.json e preencha com o usuário de banco
@@ -11,6 +13,26 @@ da sua conta de teste. Esse arquivo o Git ignora e ele não entra na publicaçã
 Licença que não tem este app vinculado no Painel não abre o app: vê a tela de pedido de liberação
 (Views/Licenca/Aviso.cshtml), dá ciência e o pedido segue para o parceiro no Painel.
 Para ver essa tela no seu computador, abra o app com ?token=nao-liberado
+```
+# Quem é o usuário
+```
+using VendaERP.Core.Security;
+
+var usuario = LicencaMiddleware.UsuarioAtual(HttpContext);   // Id, Nome, Email, Administrador
+
+[SomenteAdministrador]                                       // só o administrador da conta entra
+public IActionResult Configuracoes() { ... }
+
+O administrador é o usuário gerenciador da conta no ERP. Para regras mais finas, use o Id do usuário
+como chave de uma coleção de permissões do seu app.
+No seu computador o usuário é simulado como administrador. Para ver o app como um usuário comum,
+abra com ?token=usuario-comum
+```
+# Teste e homologação
+```
+O upload no Painel não troca a versão que os seus clientes usam. Ele cria a versão de teste, que abre
+pelo menu do ERP só na sua licença de parceiro e na sua licença de demonstração. Os clientes só
+recebem a versão nova depois que o Venda ERP homologa o app.
 ```
 # Arquivos que você não deve alterar
 ```

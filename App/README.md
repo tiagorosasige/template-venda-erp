@@ -8,9 +8,9 @@ No seu computador não há token: o app usa a conexão do appsettings.Local.json
 Copie o appsettings.Local.exemplo.json para appsettings.Local.json e preencha com o usuário de banco
 da sua conta de teste. Esse arquivo o Git ignora e ele não entra na publicação. Não o inclua no .zip.
 
-Licença sem usuário de banco de dados contratado não abre o app: vê a tela de pedido de contratação
+Licença que não tem este app vinculado no Painel não abre o app: vê a tela de pedido de liberação
 (Views/Licenca/Aviso.cshtml), dá ciência e o pedido segue para o parceiro no Painel.
-Para ver essa tela no seu computador, abra o app com ?token=sem-usuario
+Para ver essa tela no seu computador, abra o app com ?token=nao-liberado
 ```
 # Arquivos que você não deve alterar
 ```

@@ -34,23 +34,23 @@
 <body>
     <main>
         <div class="cartao">
-            @if (Model.Situacao == SituacaoLicenca.SemUsuarioDeBanco && Model.PedidoEnviadoEm != null)
+            @if (Model.Situacao == SituacaoLicenca.AppNaoLiberado && Model.PedidoEnviadoEm != null)
             {
                 <h1>Pedido enviado</h1>
                 <div class="enviado">
                     @parceiro recebeu o seu pedido em @Model.PedidoEnviadoEm.Value.ToString("dd/MM/yyyy 'às' HH:mm").
                 </div>
-                <p>Agora é com o parceiro: ele vai entrar em contato para informar o valor e concluir a contratação do usuário de banco de dados.</p>
-                <p>Quando a contratação for concluída, abra este recurso de novo pelo menu do sistema.</p>
+                <p>Agora é com o parceiro: ele vai entrar em contato para informar o valor e liberar este recurso para a sua empresa.</p>
+                <p>Quando a liberação for concluída, abra este recurso de novo pelo menu do sistema.</p>
             }
-            else if (Model.Situacao == SituacaoLicenca.SemUsuarioDeBanco)
+            else if (Model.Situacao == SituacaoLicenca.AppNaoLiberado)
             {
                 <h1>Solicite a liberação deste recurso</h1>
-                <p>Este recurso funciona com um <strong>usuário de banco de dados</strong>, que é contratado à parte com o seu parceiro Venda ERP. A sua empresa ainda não tem um.</p>
+                <p>Este recurso é <strong>contratado à parte</strong> com o seu parceiro Venda ERP e ainda não está liberado para a sua empresa.</p>
                 <ol class="passos">
                     <li>Você envia o pedido por aqui.</li>
                     <li>O seu parceiro recebe o pedido e entra em contato com o valor.</li>
-                    <li>Com a contratação concluída, o recurso abre normalmente pelo menu.</li>
+                    <li>Com a liberação concluída, o recurso abre normalmente pelo menu.</li>
                 </ol>
 
                 @if (!string.IsNullOrEmpty(Model.Erro))
@@ -61,9 +61,9 @@
                 <form asp-controller="Licenca" asp-action="Solicitar" method="post">
                     <label class="ciencia">
                         <input type="checkbox" name="ciente" value="true" required />
-                        <span>Estou ciente de que o usuário de banco de dados é contratado à parte, pode ter custo adicional e que o meu parceiro vai entrar em contato para concluir a contratação.</span>
+                        <span>Estou ciente de que este recurso é contratado à parte, pode ter custo adicional e que o meu parceiro vai entrar em contato para concluir a liberação.</span>
                     </label>
-                    <button type="submit">Solicitar contratação ao parceiro</button>
+                    <button type="submit">Solicitar liberação ao parceiro</button>
                 </form>
                 <p class="nota">Nada é cobrado ao enviar o pedido.</p>
             }

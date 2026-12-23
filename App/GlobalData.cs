@@ -3,8 +3,8 @@
 // a conexão da licença que abriu o app. Esta versão só existe para o projeto compilar e rodar no
 // seu computador: ela devolve a conexão que você preencheu no appsettings.Local.json.
 //
-// Para ver no seu computador a tela de quem ainda não contratou o usuário de banco de dados,
-// abra o app com ?token=sem-usuario
+// Para ver no seu computador a tela de quem ainda não tem este app liberado,
+// abra o app com ?token=nao-liberado
 
 namespace Template.Pages
 {
@@ -26,7 +26,7 @@ namespace Template.Pages
                 .Build()
                 .GetSection("MongoConnection");
 
-            if (token == "sem-usuario")
+            if (token == "nao-liberado")
             {
                 DbHost = configuracao["DbHost"] ?? string.Empty;
                 DBName = "simulacao";

@@ -6,10 +6,10 @@ namespace VendaERP.Core.Security
 {
     public enum SituacaoLicenca
     {
-        /// <summary>A licença tem usuário de banco de dados e a conexão está pronta.</summary>
+        /// <summary>O app está liberado para a licença e a conexão está pronta.</summary>
         Liberada,
-        /// <summary>A licença existe, mas ainda não contratou o usuário de banco de dados.</summary>
-        SemUsuarioDeBanco,
+        /// <summary>A licença existe, mas o parceiro ainda não liberou este app para ela.</summary>
+        AppNaoLiberado,
         /// <summary>O app foi aberto sem passar pelo menu do ERP, ou com um token que o Painel não reconhece.</summary>
         SemSessao,
         /// <summary>O Painel não respondeu. Nada foi decidido sobre a licença.</summary>
@@ -26,7 +26,7 @@ namespace VendaERP.Core.Security
         internal string? Conexao { get; init; }
         internal DateTime ValidoAte { get; init; }
 
-        /// <summary>Preenchido depois que o usuário pediu a contratação ao parceiro.</summary>
+        /// <summary>Preenchido depois que o usuário pediu a liberação ao parceiro.</summary>
         public DateTime? PedidoEnviadoEm { get; set; }
         public string? Parceiro { get; set; }
     }
@@ -153,7 +153,7 @@ namespace VendaERP.Core.Security
                 return new AcessoDaLicenca { Situacao = SituacaoLicenca.SemSessao, Token = token, ValidoAte = DateTime.UtcNow.Add(ValidadeSemSessao) };
 
             if (string.IsNullOrEmpty(usuario) || string.IsNullOrEmpty(host))
-                return new AcessoDaLicenca { Situacao = SituacaoLicenca.SemUsuarioDeBanco, Token = token, ValidoAte = DateTime.UtcNow.Add(ValidadeSemUsuario) };
+                return new AcessoDaLicenca { Situacao = SituacaoLicenca.AppNaoLiberado, Token = token, ValidoAte = DateTime.UtcNow.Add(ValidadeSemUsuario) };
 
             var conexao = MontarConexao(usuario, senha ?? string.Empty, host, banco);
 

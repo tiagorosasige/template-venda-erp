@@ -13,7 +13,7 @@ namespace VendaERP.Core.Security
 
     /// <summary>
     /// Telas que aparecem no lugar do app quando a licença não tem banco de dados liberado.
-    /// A principal é o pedido de contratação do usuário de banco de dados ao parceiro.
+    /// A principal é o pedido de liberação do app ao parceiro.
     /// </summary>
     public class LicencaController : Controller
     {
@@ -48,7 +48,7 @@ namespace VendaERP.Core.Security
             if (acesso == null || acesso.Situacao == SituacaoLicenca.Liberada)
                 return Redirect("~/");
 
-            if (acesso.Situacao != SituacaoLicenca.SemUsuarioDeBanco || string.IsNullOrEmpty(acesso.Token))
+            if (acesso.Situacao != SituacaoLicenca.AppNaoLiberado || string.IsNullOrEmpty(acesso.Token))
                 return Mostrar(acesso, null);
 
             if (acesso.PedidoEnviadoEm != null)
@@ -71,7 +71,7 @@ namespace VendaERP.Core.Security
 
                 if (!resposta.IsSuccessStatusCode)
                 {
-                    _logger.LogWarning("Pedido de usuário de banco recusado pelo Painel: HTTP {Status}", (int)resposta.StatusCode);
+                    _logger.LogWarning("Pedido de liberação recusado pelo Painel: HTTP {Status}", (int)resposta.StatusCode);
                     return Mostrar(acesso, "Não foi possível registrar o pedido agora. Tente de novo em alguns minutos ou fale com o suporte do seu parceiro.");
                 }
 
@@ -83,7 +83,7 @@ namespace VendaERP.Core.Security
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Falha ao enviar o pedido de usuário de banco ao Painel");
+                _logger.LogWarning(ex, "Falha ao enviar o pedido de liberação ao Painel");
                 return Mostrar(acesso, "Não foi possível registrar o pedido agora. Tente de novo em alguns minutos ou fale com o suporte do seu parceiro.");
             }
 
@@ -94,7 +94,7 @@ namespace VendaERP.Core.Security
         {
             Response.StatusCode = acesso.Situacao switch
             {
-                SituacaoLicenca.SemUsuarioDeBanco => StatusCodes.Status403Forbidden,
+                SituacaoLicenca.AppNaoLiberado => StatusCodes.Status403Forbidden,
                 SituacaoLicenca.SemSessao => StatusCodes.Status401Unauthorized,
                 SituacaoLicenca.PainelIndisponivel => StatusCodes.Status503ServiceUnavailable,
                 _ => StatusCodes.Status200OK

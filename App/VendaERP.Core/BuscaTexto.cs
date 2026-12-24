@@ -9,12 +9,12 @@ namespace VendaERP.Core
 {
     /// <summary>
     /// Busca por texto digitado pelo usuário. Ignora acento e maiúscula ("jose" acha "José da Silva") e acha
-    /// CPF, CNPJ e telefone digitados com ou sem pontuação.
+    /// CPF, CNPJ, telefone, placa e número de série com ou sem pontuação ("ms77" acha "MS/77").
     /// </summary>
     public static class BuscaTexto
     {
         private const int TamanhoMaximo = 100;
-        private const int MinimoDeDigitos = 3;
+        private const int MinimoDoCodigo = 3;
 
         private static readonly Dictionary<char, string> Variantes = new()
         {
@@ -41,11 +41,12 @@ namespace VendaERP.Core
             var texto = SemAcento(termo);
             var opcoes = campos.Select(campo => f.Regex(campo, texto)).ToList();
 
-            var digitos = termo.Where(char.IsAsciiDigit).ToArray();
-            if (digitos.Length >= MinimoDeDigitos && !termo.Any(char.IsLetter))
+            // Documento, telefone, placa e número de série: a pontuação do cadastro não precisa ser digitada.
+            var codigo = termo.Where(char.IsAsciiLetterOrDigit).ToArray();
+            if (codigo.Length >= MinimoDoCodigo && codigo.Any(char.IsAsciiDigit))
             {
-                var numero = new BsonRegularExpression(string.Join(@"\D*", digitos));
-                opcoes.AddRange(campos.Select(campo => f.Regex(campo, numero)));
+                var semPontuacao = new BsonRegularExpression(string.Join(@"[\W_]*", codigo), "i");
+                opcoes.AddRange(campos.Select(campo => f.Regex(campo, semPontuacao)));
             }
 
             return f.Or(opcoes);

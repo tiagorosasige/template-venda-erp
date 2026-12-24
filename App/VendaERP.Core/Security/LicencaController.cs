@@ -40,6 +40,19 @@ namespace VendaERP.Core.Security
             return Mostrar(acesso, null);
         }
 
+        /// <summary>
+        /// O site.js pergunta antes de enviar um formulário. Com a sessão vencida, o envio não sai e o que a pessoa
+        /// digitou continua na tela.
+        /// </summary>
+        [HttpGet]
+        public IActionResult Sessao()
+        {
+            Response.Headers.CacheControl = "no-store";
+            return LicencaMiddleware.AcessoAtual(HttpContext)?.Situacao == SituacaoLicenca.Liberada
+                ? NoContent()
+                : StatusCode(StatusCodes.Status401Unauthorized);
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Solicitar(bool ciente)

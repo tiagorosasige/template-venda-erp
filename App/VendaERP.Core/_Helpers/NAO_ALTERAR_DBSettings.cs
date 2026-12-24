@@ -31,5 +31,8 @@ namespace VendaERP.Core
         public string DBPassword { get; set; } = null!;
 
         public string DBName { get; set; } = null!;
+
+        // Só no seu computador, e opcional: endereço da logomarca e das cores do parceiro.
+        public string? VisualUrl { get; set; }
     }
 }

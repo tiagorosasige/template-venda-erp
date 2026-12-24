@@ -53,7 +53,22 @@ var filtro = BuscaTexto.Filtro<DtoPessoa>(busca, x => x.NomeFantasia, x => x.Raz
 As classes das coleções do app herdam de EntidadeDoApp. A tela guarda a Versao que mostrou e a devolve ao salvar.
 Se outra pessoa alterou nesse meio-tempo, nada é gravado e a tela avisa.
 
-var gravou = colecao.AlterarSeNaoMudou(id, versao, Builders<Visita>.Update.Set(x => x.Motivo, motivo));
+var usuario = LicencaMiddleware.UsuarioAtual(HttpContext);
+var gravou = colecao.AlterarSeNaoMudou(id, versao, usuario, Builders<Visita>.Update.Set(x => x.Motivo, motivo));
+
+ExcluirSeNaoMudou tira o documento das telas, mas ele continua no banco com quem excluiu e quando. Por isso toda
+consulta usa GravacaoSegura.NaoExcluidos<Visita>(). Incluir não grava duas vezes o mesmo formulário.
+```
+# Visual do ERP do parceiro
+```
+O app abre com a logomarca e as cores que o parceiro da licença configurou no Painel. No CSS do app use as variáveis
+--padrao, --padrao_letra, --receita, --receita_letra, --perigo e --texto_marca, nunca uma cor de marca fixa.
+Para ver o seu visual no computador, preencha "VisualUrl" no appsettings.Local.json.
+```
+# Datas e números
+```
+HorarioDeBrasilia.Hoje() é o dia de hoje no Brasil; DateTime.Now e DateTime.Today usam o relógio do servidor.
+Campo decimal ou double de formulário aceita "1.234,56". Use <input type="text" inputmode="decimal">.
 ```
 # Bibliotecas de tela
 ```

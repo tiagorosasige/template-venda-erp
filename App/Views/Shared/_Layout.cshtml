@@ -1,30 +1,45 @@
 @inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@inject VendaERP.Core.VisualDoParceiro VisualDoParceiro
+@{
+    // Logomarca e cores que o parceiro configurou para o ERP dele. Não troque por cores fixas.
+    var visual = await VisualDoParceiro.Obter(Context);
+}
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@ViewData["Title"] - App</title>
+    @if (visual.Icone != null)
+    {
+        <link rel="icon" href="@visual.Icone" />
+    }
 
     @* Bibliotecas do template, todas locais. O site.css vem por último para o CSS do app valer sobre o Bootstrap. *@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/layout.css" asp-append-version="true" />
+    <style>:root { @visual.Variaveis() }</style>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 
-<body>
+<body data-sessao="@Url.Content("~/Licenca/Sessao")">
     <header class="app-topo">
-        <button class="btn btn-primary flex-shrink-0" type="button" data-bs-toggle="offcanvas" data-bs-target="#menu-lateral" aria-controls="menu-lateral">
-            <i class="bi bi-list" aria-hidden="true"></i> Menu
+        <button class="btn app-botao-menu d-xl-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#menu-lateral" aria-controls="menu-lateral" aria-label="Abrir o menu">
+            <i class="bi bi-list" aria-hidden="true"></i>
         </button>
+        @if (visual.Logo != null)
+        {
+            <img class="app-logo" src="@visual.Logo" alt="" onerror="this.remove()" />
+        }
         <a class="app-nome" asp-controller="Dashboard" asp-action="Index">Logo</a>
     </header>
 
-    <nav id="menu-lateral" class="offcanvas offcanvas-start app-menu" data-bs-theme="dark" tabindex="-1" aria-labelledby="menu-lateral-titulo">
+    <div class="app-corpo">
+    <nav id="menu-lateral" class="offcanvas-xl offcanvas-start app-menu" tabindex="-1" aria-labelledby="menu-lateral-titulo">
         <div class="offcanvas-header">
             <h2 class="offcanvas-title h5" id="menu-lateral-titulo">Logo</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fechar o menu"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#menu-lateral" aria-label="Fechar o menu"></button>
         </div>
         <div class="offcanvas-body p-0">
             <ul class="list-unstyled menu-elements">
@@ -43,9 +58,12 @@
         </div>
     </nav>
 
-    <main role="main" class="container py-3">
+    <main role="main" class="app-tela container-fluid py-3">
+        @* O site.js mostra aqui sessão vencida e falta de conexão. *@
+        <div id="aviso-de-envio" class="alert alert-warning d-none sticky-top" role="alert"></div>
         @RenderBody()
     </main>
+    </div>
 
     <script src="~/lib/jquery/dist/jquery.min.js" asp-append-version="true"></script>
     <script>

@@ -40,6 +40,8 @@ namespace VendaERP.Core.Security
         public string? Token { get; init; }
         /// <summary>Nulo quando o app foi aberto com o token antigo, que não diz quem é o usuário.</summary>
         public UsuarioDoErp? Usuario { get; init; }
+        /// <summary>Onde ficam a logomarca e as cores do parceiro desta licença. Quem usa é o VisualDoParceiro.</summary>
+        public string? VisualUrl { get; init; }
         internal string? Conexao { get; init; }
         internal DateTime ValidoAte { get; init; }
 
@@ -135,7 +137,8 @@ namespace VendaERP.Core.Security
                     Conexao = conexao,
                     ValidoAte = DateTime.MaxValue,
                     // No seu computador não há ERP: o usuário é simulado, como administrador.
-                    Usuario = new UsuarioDoErp { Id = "local", Nome = "Usuário local", Administrador = true }
+                    Usuario = new UsuarioDoErp { Id = "local", Nome = "Usuário local", Administrador = true },
+                    VisualUrl = configuracao.VisualUrl
                 };
             });
         }
@@ -160,6 +163,7 @@ namespace VendaERP.Core.Security
             GlobalData.UsuarioNome = null;
             GlobalData.UsuarioEmail = null;
             GlobalData.UsuarioAdministrador = false;
+            GlobalData.VisualUrl = null;
 
             try
             {
@@ -207,6 +211,7 @@ namespace VendaERP.Core.Security
                 Conexao = conexao,
                 Token = tokenDeSessao,
                 Usuario = usuarioDoErp,
+                VisualUrl = GlobalData.VisualUrl,
                 ValidoAte = DateTime.UtcNow.Add(ValidadeLiberada)
             };
         }

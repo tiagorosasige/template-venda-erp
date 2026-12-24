@@ -26,6 +26,8 @@ namespace Template.Pages
         public static string? UsuarioEmail { get; set; }
         public static bool UsuarioAdministrador { get; set; }
         public static string? AppId { get; set; }
+        // Endereço da logomarca e das cores do parceiro da licença.
+        public static string? VisualUrl { get; set; }
 
         public static Task FetchDbAccessInfoAsync(string token)
         {
@@ -43,6 +45,7 @@ namespace Template.Pages
             UsuarioNome = usuarioComum ? "Usuário comum (simulado)" : "Administrador (simulado)";
             UsuarioEmail = string.Empty;
             UsuarioAdministrador = !usuarioComum;
+            VisualUrl = configuracao["VisualUrl"];
 
             if (token == "nao-liberado")
             {

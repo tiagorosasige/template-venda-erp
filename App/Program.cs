@@ -16,11 +16,17 @@ builder.Services.Configure<DBSettings>(builder.Configuration.GetSection("MongoCo
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddHttpClient();
 builder.Services.AddSingleton<ConexoesPorLicenca>();
+builder.Services.AddSingleton<VisualDoParceiro>();
 builder.Services.AddScoped(servicos => new DBAccess(LicencaMiddleware.BancoAtual(servicos.GetRequiredService<IHttpContextAccessor>().HttpContext)));
 
 // Add services to the container.
 // Todo envio que não seja GET precisa do código antifalsificação que os formulários do app carregam.
-builder.Services.AddControllersWithViews(opcoes => opcoes.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
+builder.Services.AddControllersWithViews(opcoes =>
+{
+    opcoes.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+    // Campo de valor aceita "1.234,56".
+    opcoes.ModelBinderProviders.Insert(0, new NumeroBrasileiroBinderProvider());
+});
 
 var app = builder.Build();
 

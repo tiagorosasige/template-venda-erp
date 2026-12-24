@@ -1,4 +1,7 @@
-﻿// Please see documentation at https://docs.microsoft.com/aspnet/core/client-side/bundling-and-minification
-// for details on configuring this project to bundle and minify static web assets.
-
-// Write your JavaScript code.
+// JavaScript comum a todas as telas do app.
+$(function () {
+    // Dicas que aparecem ao passar o mouse: data-bs-toggle="tooltip" title="..."
+    $('[data-bs-toggle="tooltip"]').each(function () {
+        bootstrap.Tooltip.getOrCreateInstance(this);
+    });
+});

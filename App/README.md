@@ -41,6 +41,25 @@ Program.cs                                  (pode acrescentar serviços; não re
 VendaERP.Core/Security/                     (sessão, conexão por licença e tela de pedido)
 VendaERP.Core/_Helpers/NAO_ALTERAR_DBSettings.cs
 ```
+# Busca por texto
+```
+Use BuscaTexto em toda busca digitada pelo usuário. Ela ignora acento ("jose" acha "José da Silva") e acha
+CPF, CNPJ e telefone com ou sem pontuação.
+
+var filtro = BuscaTexto.Filtro<DtoPessoa>(busca, x => x.NomeFantasia, x => x.RazaoSocial, x => x.CNPJ_CPF);
+```
+# Duas pessoas no mesmo cadastro
+```
+As classes das coleções do app herdam de EntidadeDoApp. A tela guarda a Versao que mostrou e a devolve ao salvar.
+Se outra pessoa alterou nesse meio-tempo, nada é gravado e a tela avisa.
+
+var gravou = colecao.AlterarSeNaoMudou(id, versao, Builders<Visita>.Update.Set(x => x.Motivo, motivo));
+```
+# Bibliotecas de tela
+```
+Bootstrap 5.3, Bootstrap Icons e jQuery 3, todos em wwwroot/lib. Não inclua outra versão nem endereço externo.
+O CSS do app fica em wwwroot/css/site.css, que carrega por último.
+```
 # Declaração de variaveis padrão
 ```
 Acesso ao banco de dados: private readonly DBAccess _db;

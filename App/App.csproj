@@ -8,10 +8,9 @@
 
   <ItemGroup>
     <PackageReference Include="MongoDB.Driver" Version="3.10.0" />
-    <PackageReference Include="Newtonsoft.Json.Bson" Version="1.0.2" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="RestSharp" Version="112.1.0" />
     <PackageReference Include="X.PagedList" Version="8.4.3" />
-    <PackageReference Include="X.PagedList.Mvc.Core" Version="8.4.3" />
   </ItemGroup>
 
   <!-- A conexao de teste fica so no computador do parceiro: nao entra na publicacao -->

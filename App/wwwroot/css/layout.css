@@ -1,0 +1,49 @@
+/* Topo e menu do template. O CSS do app fica no site.css, que carrega depois. */
+
+.app-topo {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .5rem .75rem;
+    background: #e9ecef;
+}
+
+/* Nome comprido em tela pequena termina em reticências, sem empurrar o botão do menu. */
+.app-nome {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: inherit;
+    text-decoration: none;
+}
+
+@media (min-width: 768px) {
+    .app-nome {
+        text-align: center;
+    }
+}
+
+.app-menu {
+    --bs-offcanvas-width: 270px;
+}
+
+.menu-elements a {
+    display: block;
+    padding: .75rem 1.25rem;
+    color: #fff;
+    text-decoration: none;
+}
+
+.menu-elements a:hover,
+.menu-elements a:focus-visible {
+    background: rgba(255, 255, 255, .12);
+}
+
+.menu-elements ul a {
+    padding-left: 2rem;
+    background: rgba(255, 255, 255, .05);
+}

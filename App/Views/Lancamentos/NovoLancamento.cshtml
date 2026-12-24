@@ -13,7 +13,7 @@
                 <h5 class="card-title">Dados do lançamento</h5>
                 <div class="row">
                     <div class="col-md-4">
-                        <label for="empresa" class="form-label">Sua empresa <i class="bi bi-question-circle" data-toggle="tooltip" data-placement="bottom" data-html="true" title="Sua Empresa: Esta será a sua empresa. Selecione a sua empresa entre as cadastradas no sistema, que será a responsável pelo valor que esta sendo lançado."></i>
+                        <label for="empresa" class="form-label">Sua empresa <i class="bi bi-question-circle" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true" title="Sua Empresa: Esta será a sua empresa. Selecione a sua empresa entre as cadastradas no sistema, que será a responsável pelo valor que esta sendo lançado."></i>
                         </label>
                         <input id="empresa" class="form-control required" name="empresa" list="empresas" required />
                         <datalist id="empresas">
@@ -27,7 +27,7 @@
                         </datalist>
                         <br />
                         <label for="cliente" class="form-label">
-                            Cliente / Fornecedor <i class="bi bi-question-circle" data-toggle="tooltip" data-placement="bottom" title="Cliente ou Fornecedor: Esta é a pessoa do lançamento. Selecione a pessoa cadastrada responsável pelo lançamento, que poderá ser o cliente em caso de valor a receber, ou fornecedor em caso de valor a pagar."></i>
+                            Cliente / Fornecedor <i class="bi bi-question-circle" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Cliente ou Fornecedor: Esta é a pessoa do lançamento. Selecione a pessoa cadastrada responsável pelo lançamento, que poderá ser o cliente em caso de valor a receber, ou fornecedor em caso de valor a pagar."></i>
                         </label>
                         <input id="cliente" class="form-control" name="cliente" list="clientesFornecedores" required />
                         <datalist id="clientesFornecedores">
@@ -40,7 +40,7 @@
                             }
                         </datalist>
                         <br />
-                        <label for="planoDeConta" class="form-label">Plano de conta <i class="bi bi-question-circle" data-toggle="tooltip" data-placement="bottom" title="Planos de Contas: Selecione neste campo o plano de contas do lançamento. Será ele que irá definir se o lançamento é uma despesa (saída de valor) ou uma receita (entrada do valor)"></i>
+                        <label for="planoDeConta" class="form-label">Plano de conta <i class="bi bi-question-circle" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Planos de Contas: Selecione neste campo o plano de contas do lançamento. Será ele que irá definir se o lançamento é uma despesa (saída de valor) ou uma receita (entrada do valor)"></i>
                         </label>
                         <input id="planoDeConta" class="form-control" name="planoDeConta" list="planosDeConta" required />
                         <datalist id="planosDeConta">
@@ -55,7 +55,7 @@
                         <br />
                     </div>
                     <div class="col-md-4">
-                        <label for="valor" class="form-label">Valor (R$) <i class="bi bi-question-circle" data-toggle="tooltip" data-placement="bottom" title="Valor: Valor total do lançamento. Neste campo deverá ser preenchido o valor total que será lançado no seu fluxo de caixa."></i></label>
+                        <label for="valor" class="form-label">Valor (R$) <i class="bi bi-question-circle" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Valor: Valor total do lançamento. Neste campo deverá ser preenchido o valor total que será lançado no seu fluxo de caixa."></i></label>
                         <input id="valor" type="number" class="form-control" name="valor" min="0.01" step="0.01" value="0.00" placeholder="0.00" required />
                         <br />
                         <label for="formaPagamento" class="form-label">Forma de pagamento</label>
@@ -84,17 +84,17 @@
                         <br />
                     </div>
                     <div class="col-md-4">
-                        <label for="dataCompetencia" class="form-label">Data da competência <i class="bi bi-question-circle" data-toggle="tooltip" data-placement="bottom" title="Data de Competência: Esta será a data de efetivação do lançamento, ou seja, a data em que a venda ou compra foi efetuada. Poderá concidir com a data de criação do lançamento."></i>
+                        <label for="dataCompetencia" class="form-label">Data da competência <i class="bi bi-question-circle" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Data de Competência: Esta será a data de efetivação do lançamento, ou seja, a data em que a venda ou compra foi efetuada. Poderá concidir com a data de criação do lançamento."></i>
                         </label>
                         <input id="dataCompetencia" type="date" class="form-control" name="dataCompetencia" value="@DateTime.Today.ToString("yyyy-MM-dd")"/>
                         <br />
-                        <label for="dataVencimento" class="form-label">Data do vencimento <i class="bi bi-question-circle" data-toggle="tooltip" data-placement="bottom" title="Data de Vencimento: Esta será a data de vencimento do lançamento, ou seja, a data limite para que seja feita a quitação do valor. Normalmente, se o pagamento for efetuado após esta data, é cobrado do pagador juros ou multas sobre o valor."></i>
+                        <label for="dataVencimento" class="form-label">Data do vencimento <i class="bi bi-question-circle" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Data de Vencimento: Esta será a data de vencimento do lançamento, ou seja, a data limite para que seja feita a quitação do valor. Normalmente, se o pagamento for efetuado após esta data, é cobrado do pagador juros ou multas sobre o valor."></i>
                         </label>
                         <input id="dataVencimento" type="date" class="form-control" name="dataVencimento" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
                         <br />
                         <div class="form-check">
                             <input class="form-check-input" type="checkbox" name="foiQuitado" value="true" id="foiQuitado">
-                            <label class="form-check-label" for="foiQuitado">Foi quitado? <i class="bi bi-question-circle" data-toggle="tooltip" data-placement="bottom" title="Foi Quitado? Marque esta opção quando o valor tiver sido pago. A data de pagamento automaticamente será a data em que foi marcada esta opção."></i></label>
+                            <label class="form-check-label" for="foiQuitado">Foi quitado? <i class="bi bi-question-circle" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Foi Quitado? Marque esta opção quando o valor tiver sido pago. A data de pagamento automaticamente será a data em que foi marcada esta opção."></i></label>
                         </div>
                         <br />
                     </div>
@@ -123,7 +123,7 @@
                         <label for="descontoDinheiro" class="form-label">Desconto (R$)</label>
                         <input id="descontoDinheiro" type="number" class="form-control" name="descontoDinheiro" min="0.00" step="0.01" value="0.00" placeholder="0.00" />
                         <br />
-                        <label for="descontoAteVencimento" class="form-label">Desconto até o vencimento (%) <i class="bi bi-question-circle" data-toggle="tooltip" data-placement="bottom" title="Desconto até data vencimento: Aqui você pode ajustar a porcentagem (%) do desconto que deseja dar para pagamentos antecipados."></i></label>
+                        <label for="descontoAteVencimento" class="form-label">Desconto até o vencimento (%) <i class="bi bi-question-circle" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Desconto até data vencimento: Aqui você pode ajustar a porcentagem (%) do desconto que deseja dar para pagamentos antecipados."></i></label>
                         <input id="descontoAteVencimento" type="number" class="form-control" name="descontoAteVencimento" min="0.00" step="0.01" value="0.00" placeholder="0.00" disabled/>
                         <br />
                         <label for="entrada" class="form-label">Entrada / Adiantamento (R$)</label>
@@ -146,10 +146,10 @@
                             }
                         </datalist>
                         <br />
-                        <label for="jurosAntecipacao" class="form-label">Juros antecipação (%) <i class="bi bi-question-circle" data-toggle="tooltip" data-placement="bottom" title="Juros cobrado pelo banco: Aqui você pode informar a porcentagem (%) dos juros cobrados pelo banco pela antecipação do recebimento."></i></label>
+                        <label for="jurosAntecipacao" class="form-label">Juros antecipação (%) <i class="bi bi-question-circle" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Juros cobrado pelo banco: Aqui você pode informar a porcentagem (%) dos juros cobrados pelo banco pela antecipação do recebimento."></i></label>
                         <input id="jurosAntecipacao" type="number" class="form-control" name="jurosAntecipacao" min="0.00" step="0.01" value="0.00" placeholder="0.00" />
                         <br />
-                        <label for="jurosDinheiroAntecipacao" class="form-label">Juros antecipação (R$) <i class="bi bi-question-circle" data-toggle="tooltip" data-placement="bottom" title="Juros cobrado pelo banco: Aqui você pode informar o valor dos juros cobrados pelo banco pela pela antecipação do recebimento."></i></label>
+                        <label for="jurosDinheiroAntecipacao" class="form-label">Juros antecipação (R$) <i class="bi bi-question-circle" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Juros cobrado pelo banco: Aqui você pode informar o valor dos juros cobrados pelo banco pela pela antecipação do recebimento."></i></label>
                         <input id="jurosDinheiroAntecipacao" type="number" class="form-control" name="jurosDinheiroAntecipacao" min="0.00" step="0.01" value="0.00" placeholder="0.00" />
                         <br />
                         <div class="form-check">
@@ -185,7 +185,7 @@
             </div>
             <br />
             <div class="d-flex">
-                <div class="col text-right">
+                <div class="col text-end">
                     <button type="reset" class="btn btn-secondary">Limpar</button>
                     <button type="submit" class="btn btn-success">Salvar</button>
                 </div>
